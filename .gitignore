@@ -1,0 +1,35 @@
+# Referencias externas locales (no forman parte de los entregables propios del proyecto)
+ERS_referencias/
+DAS_referencias/
+
+# Credenciales y variables de entorno
+.env
+.env.*
+!.env.example
+*Credentials*.txt
+*.pem
+*.key
+
+# Archivos temporales de Office / Windows / macOS
+~$*.docx
+~$*.xlsx
+~$*.pptx
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# .NET / C# (Fase 4+)
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Node.js / Next.js (Fase 4+)
+web/node_modules/
+web/.next/
+web/out/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
