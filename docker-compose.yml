@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ascenso-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ascenso}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ascenso_dev_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-ascenso}
+    volumes:
+      - ascenso_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ascenso} -d ${POSTGRES_DB:-ascenso}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: ascenso-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8025/livez"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  firebase-emulator:
+    build:
+      context: ./docker/firebase-emulator
+    container_name: ascenso-firebase-emulator
+    restart: unless-stopped
+    ports:
+      - "9199:9199"
+      - "4000:4000"
+    volumes:
+      - ./firebase.json:/firebase/firebase.json:ro
+      - ./storage.rules:/firebase/storage.rules:ro
+    command: ["firebase", "emulators:start", "--only", "storage", "--project", "ascenso-demo"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9199/ >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+volumes:
+  ascenso_pgdata:

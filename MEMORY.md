@@ -32,12 +32,16 @@
 - [x] `prompts/auditar-pr.md` (auditoría unificada contra `main` validando `CP-U-*`/`CP-I-*` en cada PR y `CP-E2E-01` al cierre)
 - [x] `.gitignore` y `README.md` actualizados
 
-### Siguiente Paso Inmediato — Fase 4.1 / Paso 5.0 (Próxima rama: `chore/setup-base`)
-- [ ] **Scaffolding de código e infraestructura local (rama `chore/setup-base` desde `main`):**
-  - [ ] `docker-compose.yml` (`postgres:16-alpine` + `mailpit` + `firebase-emulator`) y `.env.example`
-  - [ ] Solución `.NET 8` (`Ascenso.sln`): `src/Ascenso.Domain`, `src/Ascenso.Application`, `src/Ascenso.Infrastructure`, `src/Ascenso.Api`, `tests/Ascenso.Domain.Tests` (con `DomainArchitectureTests` / `CP-U-01`) y `tests/Ascenso.Integration.Tests` (con `AscensoApiFactory : WebApplicationFactory<Program>` y aislamiento obligatorio en `ascenso_test` + guarda antes de `TRUNCATE`)
-  - [ ] Núcleo compartido: `IClock`, `IUnitOfWork`, `ProblemDetailsExceptionMiddleware` (`400/401/403/404/409/422/500` seguro — `CP-I-07`), puertos externos (`IDocumentStoragePort`, `IEmailNotificationPort`, `IOtpDeliveryPort`), JWT Bearer (`POST /api/v1/auth/login` — base `CP-I-08`), entidades de referencia y `DatabaseSeeder` idempotente (`RF-13`, `RF-14`, `RF-37`, `RF-38`)
-  - [ ] Proyecto `web/` (`Next.js` App Router + TypeScript + Tailwind CSS + `shadcn/ui` con tokens de `GUI_ASCENSO_Nivel_A.md`, `apiClient.ts`, `AuthContext` y `RoleLayout`)
+### Fase 4.1 / Paso 5.0 — Rama `chore/setup-base` (**COMPLETADA**, pendiente de commit/PR hacia `main`)
+- [x] **Scaffolding de código e infraestructura local (rama `chore/setup-base` desde `main`):**
+  - [x] `docker-compose.yml` (`postgres:16-alpine` + `mailpit` + `firebase-emulator`) y `.env.example`
+  - [x] Solución `.NET 8` (`Ascenso.sln`): `src/Ascenso.Domain`, `src/Ascenso.Application`, `src/Ascenso.Infrastructure`, `src/Ascenso.Api`, `tests/Ascenso.Domain.Tests` (con `DomainArchitectureTests` / `CP-U-01`) y `tests/Ascenso.Integration.Tests` (con `AscensoApiFactory : WebApplicationFactory<Program>` y aislamiento obligatorio en `ascenso_test` + guarda antes de `TRUNCATE`)
+  - [x] Núcleo compartido: `IClock`, `IUnitOfWork`, `ProblemDetailsExceptionMiddleware` (`400/401/403/404/409/422/500` seguro — `CP-I-07`), puertos externos (`IDocumentStoragePort`, `IEmailNotificationPort`, `IOtpDeliveryPort`), JWT Bearer (`POST /api/v1/auth/login` — base `CP-I-08`), entidades de referencia y `DatabaseSeeder` idempotente (`RF-13`, `RF-14`, `RF-37`, `RF-38`)
+  - [x] Proyecto `web/` (`Next.js` App Router + TypeScript + Tailwind CSS + `shadcn/ui` con tokens de `GUI_ASCENSO_Nivel_A.md`, `apiClient.ts`, `AuthContext` y `RoleLayout`). Verificado: `npm run lint` limpio y `npm run build` con rutas `/`, `/login` y `/_not-found` bajo `Route (app)`; `dotnet test` 9/9 en verde.
+
+### Siguiente Paso Inmediato — Primer RF (rama `feat/rf-XX-...` desde `main`, tras abrir PR de `chore/setup-base`)
+- [ ] Auditoría independiente (`prompts/auditar-pr.md`) y PR `chore/setup-base` → `main`.
+- [ ] Iniciar el primer cambio OpenSpec (`RF-11`) según el orden de la sección 3; detenerse para aprobación humana antes de implementar.
 
 ---
 
@@ -77,7 +81,7 @@
 
 ## 5. Contratos y Capacidades Ya Implementadas
 
-- **Endpoints `/api/v1/*` implementados:** *Ninguno aún (pendiente `chore/setup-base`).*
+- **Endpoints `/api/v1/*` implementados:** `POST /api/v1/auth/login` (base JWT, `chore/setup-base`); resto de endpoints pendientes de cada RF.
 - **Migraciones EF Core aplicadas:** *Ninguna aún.*
 - **Cambios OpenSpec archivados (`openspec/changes/archive/`):** *Ninguno aún.*
 - **Progreso del catálogo de pruebas (`Pruebas_ASCENSO_Nivel_A.md`):** `0/53` `CP-U-*` · `0/12` `CP-I-*` · `0/1` `CP-E2E-01` (`0/66` total).
@@ -87,3 +91,4 @@
 ## 6. Decisiones Recientes Cerradas (Bitácora del Arnés)
 - **30/12/2026 (`chore/setup-arnes`):** Se adopta `GUI_ASCENSO_Nivel_A.md` (Azul `#1C4587`, `RoleLayout` sidebar, `shadcn/ui`, 14 pantallas en `web/`) como única fuente de verdad UI; se consolida `AGENTS.md` incorporando las lecciones validadas de `beca-express-demo`.
 - **30/12/2026 (`chore/setup-arnes` — actualización definitiva de pruebas):** Se incorpora `docs/analisis_y_diseno/Pruebas_ASCENSO_Nivel_A.md` (`PTP-ASCENSO-NA-2026-001` v1.0, **66 casos**: `CP-U-01..53`, `CP-I-01..12` y `CP-E2E-01`) como fuente oficial de pruebas. Se fija definitivamente el enfoque de **pruebas junto al código en cada RF** (`CP-U-*` y `CP-I-*` con `dotnet test` 100 % verde contra `ascenso_test` en cada PR `feat/rf-XX-*`), reservando únicamente el cierre E2E (`CP-E2E-01` + Demo E2E manual) para la rama final `test/e2e-flujo-completo` al completar los 15 RF.
+- **30/12/2026 (`chore/setup-base` — cierre):** Rama completada: infraestructura Docker, solución `.NET 8` (`dotnet test` 9/9 en verde) y scaffolding `web/` (`layout.tsx`, `globals.css` con tokens GUI, `page.tsx`, `login/page.tsx` P-01 sin 2FA, `apiClient.ts` con `ProblemDetails` RFC 7807, `AuthContext`, `RoleLayout` con sidebar por rol y componentes base `Button`/`Input`/`Card`/`AlertBanner`). Sin elementos del Nivel B. Pendiente: commit, auditoría y PR.
