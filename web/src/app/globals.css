@@ -59,6 +59,32 @@
   --radius: 0.5rem;
 }
 
+/* Acento por rol (GUI 3.2). RoleLayout fija data-role en su contenedor raíz. */
+[data-role="CoordinadorDePrograma"] {
+  --role-accent: #1C4587;
+  --role-accent-subtle: #E8F0FE;
+}
+
+[data-role="Postulante"] {
+  --role-accent: #047857;
+  --role-accent-subtle: #D1FAE5;
+}
+
+[data-role="Evaluador"] {
+  --role-accent: #4338CA;
+  --role-accent-subtle: #E0E7FF;
+}
+
+[data-role="AdministradorFinanciero"] {
+  --role-accent: #B45309;
+  --role-accent-subtle: #FEF3C7;
+}
+
+[data-role="DireccionFundacion"] {
+  --role-accent: #6B21A8;
+  --role-accent-subtle: #F3E8FF;
+}
+
 @layer base {
   * {
     @apply border-border;

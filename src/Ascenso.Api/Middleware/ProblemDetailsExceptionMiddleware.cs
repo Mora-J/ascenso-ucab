@@ -34,6 +34,11 @@ public sealed class ProblemDetailsExceptionMiddleware
         {
             await _next(context);
         }
+        catch (Exception ex) when (context.Response.HasStarted)
+        {
+            _logger.LogWarning(ex, "La respuesta HTTP ya había iniciado; no se puede escribir ProblemDetails.");
+            throw;
+        }
         catch (Exception ex)
         {
             await HandleExceptionAsync(context, ex);
@@ -42,12 +47,6 @@ public sealed class ProblemDetailsExceptionMiddleware
 
     private async Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
-        if (context.Response.HasStarted)
-        {
-            _logger.LogWarning(exception, "La respuesta HTTP ya había iniciado; no se puede escribir ProblemDetails.");
-            throw exception;
-        }
-
         var traceId = context.TraceIdentifier;
         var instance = context.Request.Path.Value ?? "/";
 
@@ -55,12 +54,23 @@ public sealed class ProblemDetailsExceptionMiddleware
         {
             ValidationException validationEx => CreateValidationProblemDetails(validationEx, instance, traceId),
 
-            ArgumentException or BadHttpRequestException or JsonException => CreateProblemDetails(
-                StatusCodes.Status400BadRequest,
+            // Solo errores HTTP explícitos del cliente. Un ArgumentException/JsonException genérico es un
+            // defecto del servidor y debe terminar en 500 seguro, no enmascararse como 400.
+            BadHttpRequestException badRequestEx => CreateProblemDetails(
+                badRequestEx.StatusCode,
                 "https://tools.ietf.org/html/rfc9110#section-15.5.1",
-                "Error de validación",
-                "Los datos enviados contienen errores de formato o validación.",
+                "Solicitud inválida",
+                "La solicitud HTTP enviada no es válida.",
                 ErrorCodes.ValidacionEntrada,
+                instance,
+                traceId),
+
+            NotAuthenticatedException notAuthEx => CreateProblemDetails(
+                StatusCodes.Status401Unauthorized,
+                "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+                "No autenticado",
+                notAuthEx.Message,
+                notAuthEx.Code,
                 instance,
                 traceId),
 
@@ -148,7 +158,20 @@ public sealed class ProblemDetailsExceptionMiddleware
             _ => CreateInternalServerError(exception, instance, traceId)
         };
 
+        // Response.Clear() elimina todas las cabeceras; se preservan las de CORS (y Vary) que el middleware
+        // UseCors ya añadió, para que el navegador pueda leer el ProblemDetails desde otro origen.
+        var preservedHeaders = context.Response.Headers
+            .Where(h => h.Key.StartsWith("Access-Control-", StringComparison.OrdinalIgnoreCase) ||
+                        h.Key.Equals("Vary", StringComparison.OrdinalIgnoreCase))
+            .Select(h => new KeyValuePair<string, Microsoft.Extensions.Primitives.StringValues>(h.Key, h.Value))
+            .ToList();
+
         context.Response.Clear();
+        foreach (var header in preservedHeaders)
+        {
+            context.Response.Headers[header.Key] = header.Value;
+        }
+
         context.Response.StatusCode = problemDetails.Status ?? StatusCodes.Status500InternalServerError;
         context.Response.ContentType = "application/problem+json; charset=utf-8";
 

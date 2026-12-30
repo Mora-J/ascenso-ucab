@@ -1,5 +1,6 @@
 using System.Reflection;
 using Ascenso.Application.Abstractions;
+using Ascenso.Application.Exceptions;
 using Ascenso.Domain.Exceptions;
 using MediatR;
 
@@ -26,9 +27,14 @@ public sealed class AuthorizationBehavior<TRequest, TResponse> : IPipelineBehavi
             return await next();
         }
 
-        if (!_currentUser.IsAuthenticated || _currentUser.Role is null)
+        if (!_currentUser.IsAuthenticated)
         {
-            throw new ForbiddenException("No cuenta con una sesión autenticada válida para esta operación.");
+            throw new NotAuthenticatedException();
+        }
+
+        if (_currentUser.Role is null)
+        {
+            throw new ForbiddenException("La sesión no incluye un rol válido para esta operación.");
         }
 
         if (authorizeAttr.Roles.Count > 0 && !authorizeAttr.Roles.Contains(_currentUser.Role.Value))

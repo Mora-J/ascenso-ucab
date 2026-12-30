@@ -22,8 +22,11 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("Postgres")
-            ?? throw new InvalidOperationException("La cadena de conexión 'ConnectionStrings:Postgres' es obligatoria.");
+        var connectionString = configuration.GetConnectionString("Postgres");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException("La cadena de conexión 'ConnectionStrings:Postgres' es obligatoria.");
+        }
 
         services.AddDbContext<AppDbContext>(options =>
         {

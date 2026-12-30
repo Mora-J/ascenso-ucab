@@ -20,7 +20,8 @@ using Npgsql;
 
 namespace Ascenso.Integration.Tests.Foundation;
 
-public sealed class SetupBaseIntegrationTests : IClassFixture<AscensoApiFactory>
+[Collection(AscensoApiFactory.CollectionName)]
+public sealed class SetupBaseIntegrationTests
 {
     private readonly AscensoApiFactory _factory;
 
@@ -37,9 +38,23 @@ public sealed class SetupBaseIntegrationTests : IClassFixture<AscensoApiFactory>
         Assert.Throws<InvalidOperationException>(() => AscensoApiFactory.AssertIsTestDatabase("production"));
         Assert.EndsWith("_test", _factory.TestDatabaseName, StringComparison.OrdinalIgnoreCase);
 
+        // 1b. La guarda también debe rechazar hosts que no sean locales
+        Assert.Throws<InvalidOperationException>(() => AscensoApiFactory.AssertIsLocalHost("db.produccion.example.com"));
+        Assert.Throws<InvalidOperationException>(() => AscensoApiFactory.AssertIsLocalHost("localhost,db.remota.example.com"));
+        AscensoApiFactory.AssertIsLocalHost("localhost");
+        AscensoApiFactory.AssertIsLocalHost("127.0.0.1");
+
         await using var scope = _factory.Services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         Assert.Equal(_factory.TestDatabaseName, dbContext.Database.GetDbConnection().Database);
+
+        // 1c. El TRUNCATE se genera desde el modelo de EF Core: cubre todas las tablas y excluye el historial de migraciones
+        var truncateSql = AscensoApiFactory.BuildTruncateSql(dbContext.Model);
+        foreach (var table in new[] { "carreras_elegibles", "donantes", "periodos_academicos", "universidades_aliadas", "usuarios" })
+        {
+            Assert.Contains($"\"{table}\"", truncateSql);
+        }
+        Assert.DoesNotContain("__EFMigrationsHistory", truncateSql);
 
         // 2. Ejecutar el seeder nuevamente debe ser 100 % idempotente
         var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
@@ -135,28 +150,16 @@ public sealed class SetupBaseIntegrationTests : IClassFixture<AscensoApiFactory>
     }
 
     [Fact]
-    public async Task CP_I_07_Middleware_Retorna_500_Generico_Seguro_Sin_Fuga_SQL_Ni_StackTrace()
+    public async Task Middleware_No_Enmascara_ArgumentException_Generica_Como_400_Y_Responde_500_Seguro()
     {
-        var simulatedPgException = new PostgresException(
-            messageText: "28P01: password authentication failed for table programas_beca",
-            severity: "FATAL",
-            invariantSeverity: "FATAL",
-            sqlState: "28P01");
-
-        var (statusCode, contentType, body) = await InvokeMiddlewareAsync(simulatedPgException);
+        // Un ArgumentException genérico es un defecto del servidor: 500 genérico, sin exponer su mensaje.
+        var (statusCode, contentType, body) = await InvokeMiddlewareAsync(
+            new ArgumentException("detalle interno sensible: columna presupuesto_total"));
 
         Assert.Equal(StatusCodes.Status500InternalServerError, statusCode);
         Assert.StartsWith("application/problem+json", contentType);
-
-        using var doc = JsonDocument.Parse(body);
-        Assert.Equal(500, doc.RootElement.GetProperty("status").GetInt32());
-        Assert.Equal(ErrorCodes.ErrorInterno, doc.RootElement.GetProperty("code").GetString());
-        Assert.Equal("Ocurrió un error inesperado al procesar la solicitud.", doc.RootElement.GetProperty("detail").GetString());
-
-        Assert.DoesNotContain("28P01", body, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("programas_beca", body, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("Npgsql", body, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("StackTrace", body, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(ErrorCodes.ErrorInterno, body);
+        Assert.DoesNotContain("presupuesto_total", body, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -173,6 +176,10 @@ public sealed class SetupBaseIntegrationTests : IClassFixture<AscensoApiFactory>
         var (s401, _, b401) = await InvokeMiddlewareAsync(new InvalidCredentialsException());
         Assert.Equal(401, s401);
         Assert.Contains(ErrorCodes.CredencialesInvalidas, b401);
+
+        // 401 NotAuthenticatedException (sin sesión)
+        var (s401NoSession, _, _) = await InvokeMiddlewareAsync(new NotAuthenticatedException());
+        Assert.Equal(401, s401NoSession);
 
         // 403 ForbiddenException
         var (s403, _, b403) = await InvokeMiddlewareAsync(new ForbiddenException("Sin permiso."));

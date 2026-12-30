@@ -20,6 +20,8 @@ DotEnvLoader.LoadFromRepositoryRoot();
 
 var builder = WebApplication.CreateBuilder(args);
 
+StartupValidation.EnsureRequiredConfiguration(builder.Configuration);
+
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, HttpContextCurrentUserService>();
 
@@ -82,11 +84,6 @@ builder.Services.AddCors(options =>
 
 var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
     ?? new JwtOptions();
-
-if (string.IsNullOrWhiteSpace(jwtOptions.Secret) || jwtOptions.Secret.Length < 32)
-{
-    throw new InvalidOperationException("Jwt:Secret debe estar configurado con al menos 32 caracteres.");
-}
 
 var problemJsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 
@@ -180,6 +177,9 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
+// CORS debe ir ANTES del middleware de ProblemDetails para que las respuestas 4xx/5xx
+// problem+json lleven Access-Control-Allow-Origin y el navegador pueda leer el detalle.
+app.UseCors("AscensoWebPolicy");
 app.UseMiddleware<ProblemDetailsExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
@@ -197,7 +197,6 @@ if (app.Environment.IsDevelopment())
     await seeder.SeedAsync();
 }
 
-app.UseCors("AscensoWebPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
 

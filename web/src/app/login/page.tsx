@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AlertBanner, ProblemAlert } from "@/components/ui/alert-banner";
-import { PERIODO_ACTIVO } from "@/components/layout/RoleLayout";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -68,7 +67,6 @@ export default function LoginPage() {
       <Card className="w-full max-w-[420px]">
         <CardHeader>
           <CardTitle>Fundación Ascenso</CardTitle>
-          <p className="text-sm text-muted-foreground">Periodo {PERIODO_ACTIVO}</p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} noValidate className="space-y-4">

@@ -21,6 +21,10 @@ const config: Config = {
           subtle: "var(--brand-subtle)",
         },
         canvas: "var(--bg-canvas)",
+        role: {
+          accent: "var(--role-accent, var(--brand-primary))",
+          subtle: "var(--role-accent-subtle, var(--brand-subtle))",
+        },
         surface: "var(--surface)",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
