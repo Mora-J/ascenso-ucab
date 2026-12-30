@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+ * Design Tokens Oficiales — ASCENSO (Nivel A)
+ * Fuente única de verdad: docs/analisis_y_diseno/GUI_ASCENSO_Nivel_A.md
+ * Contraste mínimo 4.5:1 (WCAG 2.2 Nivel AA)
+ * ========================================================================== */
+:root {
+  /* Identidad Institucional Fundación Ascenso */
+  --brand-primary: #1C4587;
+  --brand-hover: #0B5394;
+  --brand-subtle: #E8F0FE;
+
+  /* Superficies y Bordes */
+  --bg-canvas: #F8FAFC;
+  --surface: #FFFFFF;
+  --border-default: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-muted: #475569;
+
+  /* Tokens Semánticos de Estados Nivel A */
+  --status-info-bg: #E0F2FE;
+  --status-info-fg: #0369A1;
+  --status-warning-bg: #FEF3C7;
+  --status-warning-fg: #B45309;
+  --status-evaluation-bg: #E0E7FF;
+  --status-evaluation-fg: #3730A3;
+  --status-success-bg: #D1FAE5;
+  --status-success-fg: #047857;
+  --status-danger-bg: #FEE2E2;
+  --status-danger-fg: #B91C1C;
+  --status-conflict-bg: #FFF7ED;
+  --status-conflict-fg: #C2410C;
+  --status-readonly-bg: #F1F5F9;
+  --status-readonly-fg: #334155;
+  --status-audit-bg: #F3E8FF;
+  --status-audit-fg: #6B21A8;
+
+  /* Variables HSL para componentes shadcn/ui */
+  --background: 210 40% 98%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --primary: 217 65% 32%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 218 89% 95%;
+  --secondary-foreground: 217 65% 32%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 19% 35%;
+  --accent: 218 89% 95%;
+  --accent-foreground: 217 65% 32%;
+  --destructive: 0 74% 42%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 213 27% 84%;
+  --input: 213 27% 84%;
+  --ring: 217 65% 32%;
+  --radius: 0.5rem;
+}
+
+/* Acento por rol (GUI 3.2). RoleLayout fija data-role en su contenedor raíz. */
+[data-role="CoordinadorDePrograma"] {
+  --role-accent: #1C4587;
+  --role-accent-subtle: #E8F0FE;
+}
+
+[data-role="Postulante"] {
+  --role-accent: #047857;
+  --role-accent-subtle: #D1FAE5;
+}
+
+[data-role="Evaluador"] {
+  --role-accent: #4338CA;
+  --role-accent-subtle: #E0E7FF;
+}
+
+[data-role="AdministradorFinanciero"] {
+  --role-accent: #B45309;
+  --role-accent-subtle: #FEF3C7;
+}
+
+[data-role="DireccionFundacion"] {
+  --role-accent: #6B21A8;
+  --role-accent-subtle: #F3E8FF;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    @apply font-sans antialiased;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
