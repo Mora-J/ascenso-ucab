@@ -1,0 +1,89 @@
+# MEMORY — Estado Vivo del Proyecto ASCENSO (Nivel A)
+
+> **Regla obligatoria para agentes de IA:** Lee este archivo al iniciar cualquier sesión para conocer el estado real del repositorio sin recorrer todo el árbol de archivos. Al cerrar un hito, cambio OpenSpec o historia de usuario, actualiza este tablero antes del commit final.
+
+## 1. Ficha del Proyecto
+- **Proyecto:** ASCENSO — Plataforma de Becas y Ayudas Estudiantiles (UCAB, *Desarrollo de Software*)
+- **Equipo (2 integrantes):** Jesús Mora y Ramsés González
+- **Alcance oficial:** **Nivel A** (`15 RF` / `50 HU` / `8 agregados` / `5 servicios` / `14 pantallas` / `66 casos de prueba` / `186 pts Fibonacci`)
+- **Rama base protegida:** `main` (ramas de trabajo cortas `chore/...`, `feat/rf-XX-...` y cierre `test/e2e-flujo-completo`)
+- **Stack cerrado:** `.NET 8 LTS` (Monolito Modular Clean/Hexagonal + DDD + MediatR + FluentValidation + EF Core 8 Npgsql `xmin` + `xUnit`) · `Next.js` App Router + TypeScript + Tailwind CSS + `shadcn/ui` (`web/`) · `PostgreSQL 16` (+ BD dedicada `ascenso_test`) · `Firebase Storage Emulator` · `Mailpit` · `JWT Bearer` (sin 2FA) · `OpenSpec`
+
+---
+
+## 2. Estado de Infraestructura, Documentación y Base
+
+### Fases 1–3 (Documentos Base Oficiales)
+- [x] Catálogo consolidado de **50 HU** auditado (`docs/historias_usuario/historias_de_usuario_consolidadas_ascenso.md`)
+- [x] **ERS v1.0** congelado (`docs/analisis_y_diseno/ERS_ASCENSO_Nivel_A.md`)
+- [x] **Modelo de Dominio (DDD) v1.0** congelado (`docs/analisis_y_diseno/Modelo_Dominio_DDD_ASCENSO_Nivel_A.md`)
+- [x] **DAS v1.0** congelado (`docs/analisis_y_diseno/DAS_ASCENSO_Nivel_A.md`)
+- [x] **GUI v1.0** congelada (`docs/analisis_y_diseno/GUI_ASCENSO_Nivel_A.md` — Azul `#1C4587`, `RoleLayout`, `shadcn/ui`, 14 pantallas)
+- [x] **Plan y Especificación de Casos de Prueba v1.0** (`docs/analisis_y_diseno/Pruebas_ASCENSO_Nivel_A.md` — `PTP-ASCENSO-NA-2026-001`: 53 `CP-U-*`, 12 `CP-I-*`, 1 `CP-E2E-01` = **66 casos**)
+
+### Fase 4.0 — Arnés de IA y OpenSpec (Rama actual: `chore/setup-arnes`)
+- [x] `AGENTS.md` (reglas maestras de Antigravity, jerarquía de fuentes incluyendo `Pruebas_ASCENSO_Nivel_A.md`, recortes Nivel A, pruebas junto a cada RF y cierre E2E)
+- [x] `MEMORY.md` (este tablero de estado vivo)
+- [x] `docs/git-workflow.md` (flujo sobre `main` con compuerta unificada `dotnet test` + lint/build y cierre `test/e2e-flujo-completo`)
+- [x] `docs/architecture/hexagonal-conventions.md` (guía técnica Clean/Hexagonal, `xmin`, `ValueGeneratedNever`, `ascenso_test`, `CP-U-*`/`CP-I-*`/`CP-E2E-01` y cliente delgado)
+- [x] `docs/contracts/error-codes.md` (estándar `ProblemDetails` RFC 7807 `400/401/403/404/409/422/500` y códigos Nivel A)
+- [x] `docs/contracts/catalogo-eventos.md` (2 eventos in-process con dueño único)
+- [x] `openspec/config.yaml` y `openspec/project.md` (OpenSpec `spec-driven` alineado a `Pruebas_ASCENSO_Nivel_A.md`)
+- [x] `prompts/auditar-pr.md` (auditoría unificada contra `main` validando `CP-U-*`/`CP-I-*` en cada PR y `CP-E2E-01` al cierre)
+- [x] `.gitignore` y `README.md` actualizados
+
+### Siguiente Paso Inmediato — Fase 4.1 / Paso 5.0 (Próxima rama: `chore/setup-base`)
+- [ ] **Scaffolding de código e infraestructura local (rama `chore/setup-base` desde `main`):**
+  - [ ] `docker-compose.yml` (`postgres:16-alpine` + `mailpit` + `firebase-emulator`) y `.env.example`
+  - [ ] Solución `.NET 8` (`Ascenso.sln`): `src/Ascenso.Domain`, `src/Ascenso.Application`, `src/Ascenso.Infrastructure`, `src/Ascenso.Api`, `tests/Ascenso.Domain.Tests` (con `DomainArchitectureTests` / `CP-U-01`) y `tests/Ascenso.Integration.Tests` (con `AscensoApiFactory : WebApplicationFactory<Program>` y aislamiento obligatorio en `ascenso_test` + guarda antes de `TRUNCATE`)
+  - [ ] Núcleo compartido: `IClock`, `IUnitOfWork`, `ProblemDetailsExceptionMiddleware` (`400/401/403/404/409/422/500` seguro — `CP-I-07`), puertos externos (`IDocumentStoragePort`, `IEmailNotificationPort`, `IOtpDeliveryPort`), JWT Bearer (`POST /api/v1/auth/login` — base `CP-I-08`), entidades de referencia y `DatabaseSeeder` idempotente (`RF-13`, `RF-14`, `RF-37`, `RF-38`)
+  - [ ] Proyecto `web/` (`Next.js` App Router + TypeScript + Tailwind CSS + `shadcn/ui` con tokens de `GUI_ASCENSO_Nivel_A.md`, `apiClient.ts`, `AuthContext` y `RoleLayout`)
+
+---
+
+## 3. Progreso de los 15 RF del Nivel A (Código + Pruebas `CP-U-*` / `CP-I-*` Junto a Cada RF)
+
+> **Fuente oficial de casos:** `docs/analisis_y_diseno/Pruebas_ASCENSO_Nivel_A.md` (`CP-U-01..53` y `CP-I-01..12`).
+> **Compuerta obligatoria por cada PR (`feat/rf-XX-... → main`):** `openspec validate --all --strict`, `dotnet test` **100 % verde** contra `ascenso_test`, `cd web && npm run lint`, `cd web && npm run build`, verificación manual (Swagger/UI) y `prompts/auditar-pr.md`.
+
+| Bloque | RF | Descripción | Dueño sugerido | OpenSpec | Backend / Tests (`CP-U` / `CP-I`) | Frontend (`web/`) |
+| :---: | :---: | :--- | :---: | :---: | :--- | :---: |
+| **`4–5A`** | `RF-11` | Programas de beca e inmutabilidad de equidad (`HU-1..3`) | Jesús | Pendiente | Pendiente (`CP-U-02,04,07..09`; `CP-I-05,06`) | Pendiente (`P-02`, `P-12`) |
+| **`4–5A`** | `RF-12` | Saldos/cupos y concurrencia `xmin` en otorgamiento (`HU-1..3`) | Jesús | Pendiente | Pendiente (`CP-U-10,11`; `CP-I-01,02`) | Pendiente (`P-02`, `P-06`, `P-12`) |
+| **`4–5A`** | `RF-02` | Publicación, consulta y edición de convocatorias (`HU-1..4`) | Jesús | Pendiente | Pendiente (`CP-U-03,05,12..15`) | Pendiente (`P-03`, `P-08`) |
+| **`4–5A`** | `RF-01` | Registro de postulantes y confidencialidad (`HU-1..3`) | Jesús | Pendiente | Pendiente (`CP-U-06,16,17`; `CP-I-09`) | Pendiente (`P-07`, `P-08`, `P-09`) |
+| **`4–5A`** | `RF-03` | Carga/descarga mediada Firebase y envío a verificación (`HU-1..3`) | Jesús | Pendiente | Pendiente (`CP-U-18..20`; `CP-I-09,10`) | Pendiente (`P-07`, `P-09`) |
+| **`4–5A`** | `RF-04` | Verificación automática síncrona de elegibilidad (`HU-1..3`) | Jesús | Pendiente | Pendiente (`CP-U-21..24`) | Pendiente (`P-07`, `P-09`) |
+| **`4–5B`** | `RF-35` | Auditoría inmutable *append-only* (`HU-1..3`) | Ramsés | Pendiente | Pendiente (`CP-U-51..53`; `CP-I-11`) | Pendiente (`P-07`, `P-14`) |
+| **`4–5B`** | `RF-06` | Comité evaluador y doble evaluación (`HU-1..4`) | Ramsés | Pendiente | Pendiente (`CP-U-25..27`) | Pendiente (`P-04`) |
+| **`4–5B`** | `RF-07` | Rúbrica configurable 100 % e inmutabilidad (`HU-1..5`) | Ramsés | Pendiente | Pendiente (`CP-U-03,28..30`; `CP-I-08`) | Pendiente (`P-05`) |
+| **`4–5B`** | `RF-08` | Expediente, descarga Firebase y calificación (`HU-1..3`) | Ramsés | Pendiente | Pendiente (`CP-U-31,32`; `CP-I-04,09`) | Pendiente (`P-11`) |
+| **`4–5B`** | `RF-09` | Consolidación `0–100` y ranking con corte (`HU-1..2`) | Ramsés | Pendiente | Pendiente (`CP-U-33..35`) | Pendiente (`P-06`) |
+| **`4–5B`** | `RF-15` | Carta de otorgamiento, correo post-commit y rechazos (`HU-1..4`) | Jesús | Pendiente | Pendiente (`CP-U-36..38`; `CP-I-12`) | Pendiente (`P-06`, `P-10`) |
+| **`4–5B`** | `RF-16` | Aceptación (`Activa`), rechazo y vencimiento idempotente (`HU-1..3`) | Jesús | Pendiente | Pendiente (`CP-U-39..42,50`; `CP-I-03`) | Pendiente (`P-06`, `P-10`) |
+| **`4–5C`** | `RF-19` | Calendario mensual de desembolsos (`HU-1..3`) | Ramsés | Pendiente | Pendiente (`CP-U-43,44`) | Pendiente (`P-10`, `P-13`) |
+| **`4–5C`** | `RF-20` | Desembolsos con OTP, concurrencia `xmin` e incidencias (`HU-1..4`) | Ramsés | Pendiente | Pendiente (`CP-U-45..49`; `CP-I-04,12`) | Pendiente (`P-13`) |
+
+---
+
+## 4. Cierre E2E — Rama `test/e2e-flujo-completo` (Tras Completar los 15 RF)
+
+> **Compuerta de cierre final (Fase 6):** `openspec validate --all --strict`, `dotnet test` con **66/66 casos en verde** (`CP-U-01..53` + `CP-I-01..12` + `CP-E2E-01`, densidad de fallas `0.000`), `cd web && npm run lint`, `cd web && npm run build` y ensayo manual exitoso de la Demo E2E.
+
+- [ ] **`CP-E2E-01` (Automatizada en `dotnet test`):** implementar `tests/Ascenso.Integration.Tests/E2E/FlujoCompletoNivelAE2ETests.cs` (`xUnit` + `WebApplicationFactory<Program>` sobre `ascenso_test` + *seeds* `RF-13/14/37/38`) encadenando las 6 etapas HTTP `/api/v1/*` del Nivel A (programa/saldos/convocatoria → 2 postulantes + Firebase + elegibilidad/`NoElegible` → comité/rúbrica/doble evaluación/ranking → otorgamiento/aceptación → calendario mensual/OTP/desembolso sin doble descuento → auditoría inmutable `RF-35` como Dirección).
+- [ ] **Demo E2E manual en navegador:** ensayo completo sobre Docker Compose (PostgreSQL + Firebase Emulator + Mailpit + API + `web/`), capturas finales y promoción de `Pruebas_ASCENSO_Nivel_A.md` a **v2.0** con reporte `dotnet test --verbosity normal`.
+
+---
+
+## 5. Contratos y Capacidades Ya Implementadas
+
+- **Endpoints `/api/v1/*` implementados:** *Ninguno aún (pendiente `chore/setup-base`).*
+- **Migraciones EF Core aplicadas:** *Ninguna aún.*
+- **Cambios OpenSpec archivados (`openspec/changes/archive/`):** *Ninguno aún.*
+- **Progreso del catálogo de pruebas (`Pruebas_ASCENSO_Nivel_A.md`):** `0/53` `CP-U-*` · `0/12` `CP-I-*` · `0/1` `CP-E2E-01` (`0/66` total).
+
+---
+
+## 6. Decisiones Recientes Cerradas (Bitácora del Arnés)
+- **30/12/2026 (`chore/setup-arnes`):** Se adopta `GUI_ASCENSO_Nivel_A.md` (Azul `#1C4587`, `RoleLayout` sidebar, `shadcn/ui`, 14 pantallas en `web/`) como única fuente de verdad UI; se consolida `AGENTS.md` incorporando las lecciones validadas de `beca-express-demo`.
+- **30/12/2026 (`chore/setup-arnes` — actualización definitiva de pruebas):** Se incorpora `docs/analisis_y_diseno/Pruebas_ASCENSO_Nivel_A.md` (`PTP-ASCENSO-NA-2026-001` v1.0, **66 casos**: `CP-U-01..53`, `CP-I-01..12` y `CP-E2E-01`) como fuente oficial de pruebas. Se fija definitivamente el enfoque de **pruebas junto al código en cada RF** (`CP-U-*` y `CP-I-*` con `dotnet test` 100 % verde contra `ascenso_test` en cada PR `feat/rf-XX-*`), reservando únicamente el cierre E2E (`CP-E2E-01` + Demo E2E manual) para la rama final `test/e2e-flujo-completo` al completar los 15 RF.

@@ -4,8 +4,10 @@ DAS_referencias/
 
 # Credenciales y variables de entorno
 .env
+.env.local
 .env.*
 !.env.example
+firebase-credentials.json
 *Credentials*.txt
 *.pem
 *.key
@@ -25,11 +27,25 @@ obj/
 *.suo
 .vs/
 TestResults/
+coverage/
 
 # Node.js / Next.js (Fase 4+)
+node_modules/
+.next/
+out/
 web/node_modules/
 web/.next/
 web/out/
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+
+# Firebase Emulator (logs y caché local)
+.firebase/
+firebase-debug.log*
+ui-debug.log*
+firestore-debug.log*
+pubsub-debug.log*
+database-debug.log*
+storage-debug.log*
+firebase-export-*
