@@ -47,7 +47,7 @@ Este cambio se desarrolla en paralelo con `RF-11`, `RF-01`, `RF-15` y `RF-16` so
 - Fábrica `JustificacionDecision.Crear(string? texto)`:
   - Rechaza `null`, vacío o solo espacios lanzando `DomainRuleViolationException(ErrorCodes.JustificacionObligatoria, "La justificación de la decisión es obligatoria y no puede estar vacía.")`.
   - Recorta espacios sobrantes (`texto.Trim()`).
-  - Si excede `MaximoCaracteres`, lanza `DomainRuleViolationException(ErrorCodes.JustificacionObligatoria, ...)`.
+  - Si excede `MaximoCaracteres`, lanza `DomainRuleViolationException(ErrorCodes.ValidacionEntrada, ...)`.
 - Constantes estándar listas para `RF-15` y `RF-16` (DDD §5.1):
   - `AceptacionEstandar` → `"El postulante aceptó formalmente la oferta de beca."`
   - `RechazoPostulanteEstandar` → `"El postulante rechazó formalmente la oferta de beca sin indicar un motivo adicional."`
@@ -74,7 +74,7 @@ Este cambio se desarrolla en paralelo con `RF-11`, `RF-01`, `RF-15` y `RF-16` so
   - Valida `postulacionId != Guid.Empty`, `estudianteId != Guid.Empty`, `periodoAcademicoId != Guid.Empty`.
   - Si `becaId.HasValue`, exige `becaId.Value != Guid.Empty`.
   - Valida `Enum.IsDefined(tipoDecision)` y `Enum.IsDefined(actorTipo)`.
-  - Valida `estadoAnterior` y `estadoNuevo` no vacíos (trimmed, `<= 50` chars).
+  - Valida `estadoAnterior` y `estadoNuevo` no vacíos (trimmed, `<= 50` chars) y rechaza explícitamente los 7 estados prohibidos del Nivel B (`Retirada`, `Renovada`, `Suspendida`, `Revocada`, `Concluida`, `Anulada`, `Cancelada`).
   - Valida coherencia actor–identificador:
     - Si `actorTipo == TipoActorAuditoria.SistemaVencimientoAutomatico`: exige `actorId is null`.
     - Si `actorTipo` es `CoordinadorDePrograma` o `Postulante`: exige `actorId.HasValue && actorId.Value != Guid.Empty`.

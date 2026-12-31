@@ -15,6 +15,17 @@ public sealed class RegistroAuditoria : AggregateRoot
     public const int MaximoLongitudEstado = 50;
     public const int MaximoLongitudEtiquetaActor = 200;
 
+    private static readonly HashSet<string> EstadosProhibidosNivelB = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Retirada",
+        "Renovada",
+        "Suspendida",
+        "Revocada",
+        "Concluida",
+        "Anulada",
+        "Cancelada"
+    };
+
     public Guid PostulacionId { get; private init; }
     public Guid? BecaId { get; private init; }
     public Guid EstudianteId { get; private init; }
@@ -126,6 +137,13 @@ public sealed class RegistroAuditoria : AggregateRoot
                 $"El estado anterior no puede superar los {MaximoLongitudEstado} caracteres.");
         }
 
+        if (EstadosProhibidosNivelB.Contains(estadoAnteriorTrim))
+        {
+            throw new DomainRuleViolationException(
+                ErrorCodes.ValidacionEntrada,
+                $"El estado anterior '{estadoAnteriorTrim}' está prohibido en el alcance Nivel A.");
+        }
+
         if (string.IsNullOrWhiteSpace(estadoNuevo))
         {
             throw new DomainRuleViolationException(
@@ -139,6 +157,13 @@ public sealed class RegistroAuditoria : AggregateRoot
             throw new DomainRuleViolationException(
                 ErrorCodes.ValidacionEntrada,
                 $"El estado nuevo no puede superar los {MaximoLongitudEstado} caracteres.");
+        }
+
+        if (EstadosProhibidosNivelB.Contains(estadoNuevoTrim))
+        {
+            throw new DomainRuleViolationException(
+                ErrorCodes.ValidacionEntrada,
+                $"El estado nuevo '{estadoNuevoTrim}' está prohibido en el alcance Nivel A.");
         }
 
         if (!Enum.IsDefined(actorTipo))

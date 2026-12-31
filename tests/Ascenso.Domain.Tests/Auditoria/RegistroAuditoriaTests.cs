@@ -53,7 +53,7 @@ public sealed class RegistroAuditoriaTests
         var textoExcedido = new string('a', JustificacionDecision.MaximoCaracteres + 1);
 
         var ex = Assert.Throws<DomainRuleViolationException>(() => JustificacionDecision.Crear(textoExcedido));
-        Assert.Equal(ErrorCodes.JustificacionObligatoria, ex.Code);
+        Assert.Equal(ErrorCodes.ValidacionEntrada, ex.Code);
     }
 
     // --- CP-U-51: Creación válida para los 3 tipos de actor ---
@@ -312,6 +312,109 @@ public sealed class RegistroAuditoriaTests
                 "Coordinador Principal",
                 FechaFijaUtc,
                 JustificacionDecision.Crear("Motivo válido.")));
+    }
+
+    [Theory]
+    [InlineData("Retirada")]
+    [InlineData("Renovada")]
+    [InlineData("Suspendida")]
+    [InlineData("Revocada")]
+    [InlineData("Concluida")]
+    [InlineData("Anulada")]
+    [InlineData("Cancelada")]
+    public void CP_U_52_Crear_Rechaza_Estados_Prohibidos_Del_Nivel_B(string estadoProhibido)
+    {
+        var exAnterior = Assert.Throws<DomainRuleViolationException>(() =>
+            RegistroAuditoria.Crear(
+                PostulacionIdValido,
+                BecaIdValido,
+                EstudianteIdValido,
+                PeriodoIdValido,
+                TipoDecisionAuditoria.Otorgamiento,
+                estadoProhibido,
+                "Otorgada",
+                ActorIdValido,
+                TipoActorAuditoria.CoordinadorDePrograma,
+                "Coordinador Principal",
+                FechaFijaUtc,
+                JustificacionDecision.Crear("Motivo válido.")));
+        Assert.Equal(ErrorCodes.ValidacionEntrada, exAnterior.Code);
+
+        var exNuevo = Assert.Throws<DomainRuleViolationException>(() =>
+            RegistroAuditoria.Crear(
+                PostulacionIdValido,
+                BecaIdValido,
+                EstudianteIdValido,
+                PeriodoIdValido,
+                TipoDecisionAuditoria.Otorgamiento,
+                "EnEvaluacion",
+                estadoProhibido,
+                ActorIdValido,
+                TipoActorAuditoria.CoordinadorDePrograma,
+                "Coordinador Principal",
+                FechaFijaUtc,
+                JustificacionDecision.Crear("Motivo válido.")));
+        Assert.Equal(ErrorCodes.ValidacionEntrada, exNuevo.Code);
+    }
+
+    [Fact]
+    public void CP_U_52_Crear_Rechaza_Estados_Mayores_Al_Limite()
+    {
+        var estadoExcedido = new string('E', RegistroAuditoria.MaximoLongitudEstado + 1);
+
+        var exAnterior = Assert.Throws<DomainRuleViolationException>(() =>
+            RegistroAuditoria.Crear(
+                PostulacionIdValido,
+                BecaIdValido,
+                EstudianteIdValido,
+                PeriodoIdValido,
+                TipoDecisionAuditoria.Otorgamiento,
+                estadoExcedido,
+                "Otorgada",
+                ActorIdValido,
+                TipoActorAuditoria.CoordinadorDePrograma,
+                "Coordinador Principal",
+                FechaFijaUtc,
+                JustificacionDecision.Crear("Motivo válido.")));
+        Assert.Equal(ErrorCodes.ValidacionEntrada, exAnterior.Code);
+
+        var exNuevo = Assert.Throws<DomainRuleViolationException>(() =>
+            RegistroAuditoria.Crear(
+                PostulacionIdValido,
+                BecaIdValido,
+                EstudianteIdValido,
+                PeriodoIdValido,
+                TipoDecisionAuditoria.Otorgamiento,
+                "EnEvaluacion",
+                estadoExcedido,
+                ActorIdValido,
+                TipoActorAuditoria.CoordinadorDePrograma,
+                "Coordinador Principal",
+                FechaFijaUtc,
+                JustificacionDecision.Crear("Motivo válido.")));
+        Assert.Equal(ErrorCodes.ValidacionEntrada, exNuevo.Code);
+    }
+
+    [Fact]
+    public void CP_U_52_Crear_Rechaza_ActorEtiqueta_Mayor_Al_Limite()
+    {
+        var etiquetaExcedida = new string('A', RegistroAuditoria.MaximoLongitudEtiquetaActor + 1);
+
+        var ex = Assert.Throws<DomainRuleViolationException>(() =>
+            RegistroAuditoria.Crear(
+                PostulacionIdValido,
+                BecaIdValido,
+                EstudianteIdValido,
+                PeriodoIdValido,
+                TipoDecisionAuditoria.Otorgamiento,
+                "EnEvaluacion",
+                "Otorgada",
+                ActorIdValido,
+                TipoActorAuditoria.CoordinadorDePrograma,
+                etiquetaExcedida,
+                FechaFijaUtc,
+                JustificacionDecision.Crear("Motivo válido.")));
+        Assert.Equal(ErrorCodes.ValidacionEntrada, ex.Code);
     }
 
     [Theory]

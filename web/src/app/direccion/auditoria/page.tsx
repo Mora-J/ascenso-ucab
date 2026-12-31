@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Search, ShieldCheck } from "lucide-react";
 import { RoleLayout } from "@/components/layout/RoleLayout";
 import { AuditTimeline } from "@/components/auditoria/AuditTimeline";
@@ -37,16 +37,36 @@ export default function DireccionAuditoriaPage() {
   const [registros, setRegistros] = useState<RegistroAuditoriaItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [apiError, setApiError] = useState<ApiError | string | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   const fetchHistorial = useCallback(async (postulacionId: string) => {
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setIsLoading(true);
     setApiError(null);
     setConsultedId(postulacionId);
 
     try {
-      const response = await getHistorialAuditoria(postulacionId);
+      const response = await getHistorialAuditoria(postulacionId, controller.signal);
+      if (controller.signal.aborted) {
+        return;
+      }
       setRegistros(response.registros);
     } catch (err) {
+      if (
+        controller.signal.aborted ||
+        (err instanceof Error && err.name === "AbortError")
+      ) {
+        return;
+      }
       setRegistros([]);
       if (err instanceof ApiError) {
         setApiError(err);
@@ -54,7 +74,9 @@ export default function DireccionAuditoriaPage() {
         setApiError("Ocurrió un error inesperado al consultar el historial de auditoría.");
       }
     } finally {
-      setIsLoading(false);
+      if (abortControllerRef.current === controller && !controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   }, []);
 

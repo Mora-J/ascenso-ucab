@@ -57,4 +57,4 @@
   - `cd web && npm run lint`
   - `cd web && npm run build`
 - [x] 8.3 Realizar verificación manual en Swagger (`GET /api/v1/postulaciones/{id}/auditoria` con roles permitidos/denegados) y recorrido funcional en navegador de `P-14` (`/direccion/auditoria`) sin errores de consola.
-- [ ] 8.4 Dejar la rama lista para ejecutar la auditoría independiente (`prompts/auditar-pr.md`) en una sesión nueva antes de abrir PR hacia `main`.
+- [x] 8.4 Dejar la rama lista para ejecutar la auditoría independiente (`prompts/auditar-pr.md`) en una sesión nueva antes de abrir PR hacia `main`.

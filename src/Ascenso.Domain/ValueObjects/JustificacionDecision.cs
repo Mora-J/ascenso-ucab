@@ -39,7 +39,7 @@ public sealed record JustificacionDecision
         if (normalizada.Length > MaximoCaracteres)
         {
             throw new DomainRuleViolationException(
-                ErrorCodes.JustificacionObligatoria,
+                ErrorCodes.ValidacionEntrada,
                 $"La justificación de la decisión no puede superar los {MaximoCaracteres} caracteres.");
         }
 

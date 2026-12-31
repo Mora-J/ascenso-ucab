@@ -31,8 +31,8 @@ El dominio de ASCENSO SHALL proveer el agregado raíz inmutable `RegistroAuditor
 - **WHEN** se invoca `RegistroAuditoria.Crear(...)`
 - **THEN** el dominio lanza `DomainRuleViolationException` impidiendo construir un registro huérfano
 
-#### Scenario: Rechazo por ActorEtiqueta vacía al crear RegistroAuditoria
-- **GIVEN** una `ActorEtiqueta` vacía o con solo espacios en blanco `"   "` junto con el resto de parámetros válidos
+#### Scenario: Rechazo por ActorEtiqueta compuesta solo por espacios en blanco al crear RegistroAuditoria
+- **GIVEN** una `ActorEtiqueta` compuesta únicamente por espacios en blanco `"   "` junto con el resto de parámetros válidos
 - **WHEN** se invoca `RegistroAuditoria.Crear(...)`
 - **THEN** el dominio lanza `DomainRuleViolationException` impidiendo registrar una decisión sin autoría identificable
 
@@ -180,7 +180,22 @@ La aplicación web `web/` SHALL proveer el componente desacoplado `AuditTimeline
 - **WHEN** escribe un texto que no corresponde a un UUID válido y presiona buscar
 - **THEN** la interfaz muestra una alerta clara de validación de formato UUID y conserva intacto el texto ingresado para su corrección sin realizar llamadas innecesarias al servidor
 
-#### Scenario: Bloqueo de navegación en P-14 para perfiles distintos de Dirección
-- **GIVEN** un usuario autenticado con rol `Postulante`, `Evaluador` o `AdministradorFinanciero`
+#### Scenario: Bloqueo de navegación en P-14 para el rol Postulante
+- **GIVEN** un usuario autenticado con rol `Postulante`
+- **WHEN** intenta abrir directamente la ruta `/direccion/auditoria`
+- **THEN** `RoleLayout` bloquea la vista mostrando el estado controlado de `"Acceso denegado"` con retorno seguro a su espacio de rol
+
+#### Scenario: Bloqueo de navegación en P-14 para el rol Evaluador
+- **GIVEN** un usuario autenticado con rol `Evaluador`
+- **WHEN** intenta abrir directamente la ruta `/direccion/auditoria`
+- **THEN** `RoleLayout` bloquea la vista mostrando el estado controlado de `"Acceso denegado"` con retorno seguro a su espacio de rol
+
+#### Scenario: Bloqueo de navegación en P-14 para el rol AdministradorFinanciero
+- **GIVEN** un usuario autenticado con rol `AdministradorFinanciero`
+- **WHEN** intenta abrir directamente la ruta `/direccion/auditoria`
+- **THEN** `RoleLayout` bloquea la vista mostrando el estado controlado de `"Acceso denegado"` con retorno seguro a su espacio de rol
+
+#### Scenario: Bloqueo de navegación en P-14 para el rol CoordinadorDePrograma
+- **GIVEN** un usuario autenticado con rol `CoordinadorDePrograma`
 - **WHEN** intenta abrir directamente la ruta `/direccion/auditoria`
 - **THEN** `RoleLayout` bloquea la vista mostrando el estado controlado de `"Acceso denegado"` con retorno seguro a su espacio de rol
