@@ -1,3 +1,4 @@
+using Ascenso.Domain.Auditoria;
 using Ascenso.Domain.SeedReferences;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,6 +15,7 @@ public sealed class AppDbContext : DbContext
     public DbSet<CarreraElegibleRef> CarrerasElegibles => Set<CarreraElegibleRef>();
     public DbSet<UsuarioRef> Usuarios => Set<UsuarioRef>();
     public DbSet<PeriodoAcademicoRef> PeriodosAcademicos => Set<PeriodoAcademicoRef>();
+    public DbSet<RegistroAuditoria> RegistrosAuditoria => Set<RegistroAuditoria>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

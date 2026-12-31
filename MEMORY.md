@@ -32,7 +32,7 @@
 - [x] `prompts/auditar-pr.md` (auditoría unificada contra `main` validando `CP-U-*`/`CP-I-*` en cada PR y `CP-E2E-01` al cierre)
 - [x] `.gitignore` y `README.md` actualizados
 
-### Fase 4.1 / Paso 5.0 — Rama `chore/setup-base` (**COMPLETADA**, auditada y corregida; pendiente de commit/PR hacia `main`)
+### Fase 4.1 / Paso 5.0 — Rama `chore/setup-base` (**COMPLETADA y fusionada en `main` — PR #2**)
 - [x] **Excepción de proceso aprobada (M2):** `chore/setup-base` (Bloque 5.0) es *scaffolding* base aprobado, previo a los 15 cambios OpenSpec de los RF. Por eso no tiene cambio en `openspec/changes/` (`openspec validate --all --strict` responde "No items found to validate") y no se crea un cambio OpenSpec retroactivo. Desde el primer RF (`RF-11`) rige el flujo OpenSpec completo de `AGENTS.md` §2.
 - [x] **Auditoría independiente (`prompts/auditar-pr.md`) aplicada:** correcciones M1 (CORS antes del middleware `ProblemDetails`, que además preserva cabeceras CORS tras `Response.Clear()`), M3 (sin secretos en `appsettings.json`; arranque *fail-fast* sin `Jwt:Secret`/`ConnectionStrings:Postgres`, valores de desarrollo en `.env` ignorado), M4 (menú por rol solo con rutas de entrada reales, periodo desde `GET /api/v1/catalogos/semilla`, guard por segmento y acentos por rol), M5 (`CP-I-07` por HTTP real; `ArgumentException` genérico ya no se enmascara como `400`; `throw;`), M6 (`ICollectionFixture` + `TRUNCATE` generado desde el modelo EF + guarda de host local) y `AuthorizationBehavior` con `401` (`NotAuthenticatedException`) sin sesión.
 - [x] **Scaffolding de código e infraestructura local (rama `chore/setup-base` desde `main`):**
@@ -41,10 +41,11 @@
   - [x] Núcleo compartido: `IClock`, `IUnitOfWork`, `ProblemDetailsExceptionMiddleware` (`400/401/403/404/409/422/500` seguro — `CP-I-07`), puertos externos (`IDocumentStoragePort`, `IEmailNotificationPort`, `IOtpDeliveryPort`), JWT Bearer (`POST /api/v1/auth/login` — base `CP-I-08`), entidades de referencia y `DatabaseSeeder` idempotente (`RF-13`, `RF-14`, `RF-37`, `RF-38`)
   - [x] Proyecto `web/` (`Next.js` App Router + TypeScript + Tailwind CSS + `shadcn/ui` con tokens de `GUI_ASCENSO_Nivel_A.md`, `apiClient.ts`, `AuthContext` y `RoleLayout`). Verificado: `npm run lint` limpio y `npm run build` con rutas `/`, `/login` y `/_not-found` bajo `Route (app)`; `dotnet test` 9/9 en verde.
 
-### Siguiente Paso Inmediato — Primer RF (rama `feat/rf-XX-...` desde `main`, tras abrir PR de `chore/setup-base`)
-- [x] Auditoría independiente (`prompts/auditar-pr.md`) ejecutada y correcciones aplicadas en `chore/setup-base`.
-- [ ] Commit y PR `chore/setup-base` → `main`.
-- [ ] Iniciar el primer cambio OpenSpec (`RF-11`) según el orden de la sección 3; detenerse para aprobación humana antes de implementar.
+### Siguiente Paso Inmediato — Cierre de `RF-35` y Siguientes RF desde `main`
+- [x] `chore/setup-base` fusionada en `main` (`PR #2`).
+- [x] `RF-35` implementado en `feat/rf-35-auditoria-decisiones`, verificado manualmente en Swagger y navegador (`P-14`), auditado (`prompts/auditar-pr.md`) y corregido (`M1`, `M2`, `m1`–`m4`).
+- [ ] Commit final y PR `feat/rf-35-auditoria-decisiones` → `main` (y posterior archivo del cambio OpenSpec `rf-35-auditoria-decisiones`).
+- [ ] Continuar con los siguientes cambios OpenSpec del catálogo de 15 RF (`RF-11` y bloque `4–5B`), deteniéndose para aprobación humana antes de implementar.
 
 ---
 
@@ -61,7 +62,7 @@
 | **`4–5A`** | `RF-01` | Registro de postulantes y confidencialidad (`HU-1..3`) | Jesús | Pendiente | Pendiente (`CP-U-06,16,17`; `CP-I-09`) | Pendiente (`P-07`, `P-08`, `P-09`) |
 | **`4–5A`** | `RF-03` | Carga/descarga mediada Firebase y envío a verificación (`HU-1..3`) | Jesús | Pendiente | Pendiente (`CP-U-18..20`; `CP-I-09,10`) | Pendiente (`P-07`, `P-09`) |
 | **`4–5A`** | `RF-04` | Verificación automática síncrona de elegibilidad (`HU-1..3`) | Jesús | Pendiente | Pendiente (`CP-U-21..24`) | Pendiente (`P-07`, `P-09`) |
-| **`4–5B`** | `RF-35` | Auditoría inmutable *append-only* (`HU-1..3`) | Ramsés | Pendiente | Pendiente (`CP-U-51..53`; `CP-I-11`) | Pendiente (`P-07`, `P-14`) |
+| **`4–5B`** | `RF-35` | Auditoría inmutable *append-only* (`HU-1..3`) | Ramsés | Aprobado (`openspec/changes/rf-35-auditoria-decisiones`) | Completado (`CP-U-51..53`, `CP-U-06` parcial, `CP-I-11` parcial, `CP-I-08` parcial RBAC) | Completado (`AuditTimeline` reutilizable + `P-14` `/direccion/auditoria`; `P-07` al integrar `RF-01`) |
 | **`4–5B`** | `RF-06` | Comité evaluador y doble evaluación (`HU-1..4`) | Ramsés | Pendiente | Pendiente (`CP-U-25..27`) | Pendiente (`P-04`) |
 | **`4–5B`** | `RF-07` | Rúbrica configurable 100 % e inmutabilidad (`HU-1..5`) | Ramsés | Pendiente | Pendiente (`CP-U-03,28..30`; `CP-I-08`) | Pendiente (`P-05`) |
 | **`4–5B`** | `RF-08` | Expediente, descarga Firebase y calificación (`HU-1..3`) | Ramsés | Pendiente | Pendiente (`CP-U-31,32`; `CP-I-04,09`) | Pendiente (`P-11`) |
@@ -84,15 +85,19 @@
 
 ## 5. Contratos y Capacidades Ya Implementadas
 
-- **Endpoints `/api/v1/*` implementados (4, base `chore/setup-base`):**
+- **Endpoints `/api/v1/*` implementados (5):**
   - `GET /api/v1/health` (anónimo; estado de BD y hora UTC / `America/Caracas`)
   - `POST /api/v1/auth/login` (anónimo; JWT Bearer sin 2FA sobre cuentas semilla `RF-37`)
   - `GET /api/v1/auth/me` (JWT; perfil autenticado)
   - `GET /api/v1/catalogos/semilla` (JWT; solo lectura de `RF-13/14/38` y evaluadores `RF-37` solo para Coordinador)
+  - `GET /api/v1/postulaciones/{id}/auditoria` (JWT; `CoordinadorDePrograma` y `DireccionFundacion`; historial cronológico inmutable `RF-35`, sin `POST`/`PUT`/`PATCH`/`DELETE`)
   - El resto de endpoints queda pendiente de cada RF.
-- **Migraciones EF Core aplicadas (1):** `20261230204920_InitialSeedCatalogs` (tablas `donantes`, `periodos_academicos`, `universidades_aliadas`, `usuarios`, `carreras_elegibles`; `CHECK`s, índice único `ux_periodos_academicos_codigo` e índice funcional `ux_usuarios_correo_lower` en SQL explícito con `Down()`). Los *seeds* `RF-13/14/37/38` los carga `DatabaseSeeder` idempotente (GUID fijos); no hay migración de datos.
+- **Migraciones EF Core aplicadas (2):**
+  - `20261230204920_InitialSeedCatalogs` (tablas `donantes`, `periodos_academicos`, `universidades_aliadas`, `usuarios`, `carreras_elegibles`; `CHECK`s, índice único `ux_periodos_academicos_codigo` e índice funcional `ux_usuarios_correo_lower` en SQL explícito con `Down()`). Los *seeds* `RF-13/14/37/38` los carga `DatabaseSeeder` idempotente (GUID fijos); no hay migración de datos.
+  - `20261231024734_AddRegistrosAuditoria` (tabla `registros_auditoria` con `CHECK`s Nivel A, FKs a `usuarios`/`periodos_academicos`, `postulacion_id`/`beca_id` como `uuid` indexados sin FK física temporal en desarrollo paralelo, y trigger SQL `trg_registros_auditoria_append_only` `BEFORE UPDATE OR DELETE` con `P0001` compatible con `TRUNCATE` en `ascenso_test`, con reversión en `Down()`).
+- **Cambios OpenSpec activos (`openspec/changes/`):** `rf-35-auditoria-decisiones` (validado en modo `--strict`, implementado, verificado manualmente en Swagger/navegador y auditado en `feat/rf-35-auditoria-decisiones`; listo para PR hacia `main` y archivo).
 - **Cambios OpenSpec archivados (`openspec/changes/archive/`):** *Ninguno aún.*
-- **Progreso del catálogo de pruebas (`Pruebas_ASCENSO_Nivel_A.md`):** `1/53` `CP-U-*` (`CP-U-01`, 4 pruebas de pureza/reloj/estados/referencias) · `1/12` `CP-I-*` completos (`CP-I-07` por HTTP real) + base parcial de `CP-I-08` (401 sin token/credenciales inválidas; la matriz RBAC `403` llega con los RF) · `0/1` `CP-E2E-01` (`2/66` completos). Suite actual: `dotnet test` **22/22** en verde (4 `Ascenso.Domain.Tests` + 18 `Ascenso.Integration.Tests` contra `ascenso_test`, incluyendo CORS, arranque *fail-fast*, `AuthorizationBehavior` 401/403 y guardas de BD/host).
+- **Progreso del catálogo de pruebas (`Pruebas_ASCENSO_Nivel_A.md`):** `4/53` `CP-U-*` completos (`CP-U-01`, `CP-U-51`, `CP-U-52`, `CP-U-53`) + `CP-U-06` parcial (`JustificacionDecision`) · `1/12` `CP-I-*` completos (`CP-I-07` por HTTP real) + `CP-I-11` parcial (rollback `IUnitOfWork`, trigger *append-only* `P0001` y RBAC `403` completos; falta extensión sobre `/otorgar` al integrar `RF-15`) + `CP-I-08` parcial (401/403 RBAC verificado en `RF-35`) · `0/1` `CP-E2E-01` (`5/66` completos). Suite actual: `dotnet test` **58/58** en verde (36 `Ascenso.Domain.Tests` + 22 `Ascenso.Integration.Tests` contra `ascenso_test`).
 
 ---
 
@@ -101,3 +106,4 @@
 - **30/12/2026 (`chore/setup-arnes` — actualización definitiva de pruebas):** Se incorpora `docs/analisis_y_diseno/Pruebas_ASCENSO_Nivel_A.md` (`PTP-ASCENSO-NA-2026-001` v1.0, **66 casos**: `CP-U-01..53`, `CP-I-01..12` y `CP-E2E-01`) como fuente oficial de pruebas. Se fija definitivamente el enfoque de **pruebas junto al código en cada RF** (`CP-U-*` y `CP-I-*` con `dotnet test` 100 % verde contra `ascenso_test` en cada PR `feat/rf-XX-*`), reservando únicamente el cierre E2E (`CP-E2E-01` + Demo E2E manual) para la rama final `test/e2e-flujo-completo` al completar los 15 RF.
 - **30/12/2026 (`chore/setup-base` — cierre):** Rama completada: infraestructura Docker, solución `.NET 8` (`dotnet test` 9/9 en verde) y scaffolding `web/` (`layout.tsx`, `globals.css` con tokens GUI, `page.tsx`, `login/page.tsx` P-01 sin 2FA, `apiClient.ts` con `ProblemDetails` RFC 7807, `AuthContext`, `RoleLayout` con sidebar por rol y componentes base `Button`/`Input`/`Card`/`AlertBanner`). Sin elementos del Nivel B. Pendiente: commit, auditoría y PR.
 - **30/12/2026 (`chore/setup-base` — auditoría y correcciones):** Auditoría independiente (veredicto: aprobado con observaciones, 0 críticos) y aplicación de M1–M6 + menores en la misma rama, sin tocar migraciones existentes ni crear cambio OpenSpec retroactivo (M2 registrado como excepción de *scaffolding* base). Decisiones: los secretos de desarrollo viven solo en `.env` (copiar de `.env.example`); las pruebas de integración usan `[Collection("Integration")]` con una única `AscensoApiFactory`, `TRUNCATE` derivado del modelo EF y guardas `_test` + host local; el login ya no muestra el periodo porque `/catalogos/semilla` requiere JWT. Pendiente: commit y PR hacia `main`.
+- **31/12/2026 (`feat/rf-35-auditoria-decisiones` — cierre y auditoría):** Cambio OpenSpec `openspec/changes/rf-35-auditoria-decisiones/` aprobado, implementado, verificado manualmente en Swagger/navegador (`P-14`) y auditado (`prompts/auditar-pr.md`, `0 Críticos`, correcciones `M1`, `M2` y `m1`–`m4` aplicadas): `RegistroAuditoria` (inmutable `{ get; private init; }`, guarda defensiva contra estados Nivel B), `JustificacionDecision` (`VALIDACION_ENTRADA` si excede 2000 chars), enums Nivel A, `IRegistroAuditoriaRepository` *append-only*, `GetHistorialAuditoriaQuery`, `AuditoriaController` (`GET /api/v1/postulaciones/{id}/auditoria`), migración `AddRegistrosAuditoria` con trigger `BEFORE UPDATE OR DELETE` (`P0001`, compatible con `TRUNCATE` en `ascenso_test`) y sin FKs físicas aún a `postulaciones`/`becas`, componente reutilizable `AuditTimeline` y pantalla `P-14` (`/direccion/auditoria` con `AbortController`). Compuertas en verde: `openspec validate --all --strict`, `dotnet build`, `dotnet test` 58/58 contra `ascenso_test`, `npm run lint` y `npm run build`. Pendiente: commit final y PR hacia `main`.
