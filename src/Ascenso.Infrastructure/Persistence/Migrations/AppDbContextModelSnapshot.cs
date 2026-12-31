@@ -22,6 +22,101 @@ namespace Ascenso.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Ascenso.Domain.Auditoria.RegistroAuditoria", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ActorEtiqueta")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("actor_etiqueta");
+
+                    b.Property<Guid?>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<string>("ActorTipo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("actor_tipo");
+
+                    b.Property<Guid?>("BecaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beca_id");
+
+                    b.Property<string>("EstadoAnterior")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("estado_anterior");
+
+                    b.Property<string>("EstadoNuevo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("estado_nuevo");
+
+                    b.Property<Guid>("EstudianteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("estudiante_id");
+
+                    b.Property<DateTimeOffset>("FechaHoraUtc")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("fecha_hora_utc");
+
+                    b.Property<string>("Justificacion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("justificacion");
+
+                    b.Property<Guid>("PeriodoAcademicoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("periodo_id");
+
+                    b.Property<Guid>("PostulacionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("postulacion_id");
+
+                    b.Property<string>("TipoDecision")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("tipo_decision");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("BecaId")
+                        .HasDatabaseName("ix_registros_auditoria_beca_id");
+
+                    b.HasIndex("EstudianteId");
+
+                    b.HasIndex("PeriodoAcademicoId");
+
+                    b.HasIndex("PostulacionId", "FechaHoraUtc", "Id")
+                        .HasDatabaseName("ix_registros_auditoria_postulacion_fecha");
+
+                    b.ToTable("registros_auditoria", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_registros_auditoria_actor_etiqueta_no_vacia", "LENGTH(TRIM(actor_etiqueta)) > 0");
+
+                            t.HasCheckConstraint("ck_registros_auditoria_actor_tipo_nivel_a", "actor_tipo IN ('CoordinadorDePrograma', 'Postulante', 'SistemaVencimientoAutomatico')");
+
+                            t.HasCheckConstraint("ck_registros_auditoria_estado_anterior_no_vacio", "LENGTH(TRIM(estado_anterior)) > 0");
+
+                            t.HasCheckConstraint("ck_registros_auditoria_estado_nuevo_no_vacio", "LENGTH(TRIM(estado_nuevo)) > 0");
+
+                            t.HasCheckConstraint("ck_registros_auditoria_justificacion_no_vacia", "LENGTH(TRIM(justificacion)) > 0");
+
+                            t.HasCheckConstraint("ck_registros_auditoria_tipo_decision_nivel_a", "tipo_decision IN ('Otorgamiento', 'RechazoNoSeleccion', 'AceptacionOferta', 'RechazoOferta', 'VencimientoAutomatico')");
+                        });
+                });
+
             modelBuilder.Entity("Ascenso.Domain.SeedReferences.CarreraElegibleRef", b =>
                 {
                     b.Property<Guid>("Id")
@@ -164,6 +259,26 @@ namespace Ascenso.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("usuarios", (string)null);
+                });
+
+            modelBuilder.Entity("Ascenso.Domain.Auditoria.RegistroAuditoria", b =>
+                {
+                    b.HasOne("Ascenso.Domain.SeedReferences.UsuarioRef", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Ascenso.Domain.SeedReferences.UsuarioRef", null)
+                        .WithMany()
+                        .HasForeignKey("EstudianteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ascenso.Domain.SeedReferences.PeriodoAcademicoRef", null)
+                        .WithMany()
+                        .HasForeignKey("PeriodoAcademicoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Ascenso.Domain.SeedReferences.CarreraElegibleRef", b =>

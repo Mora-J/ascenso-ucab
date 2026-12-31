@@ -13,4 +13,6 @@ public static class ErrorCodes
     public const string ConcurrenciaConflicto = "CONCURRENCIA_CONFLICTO";
     public const string RegistroDuplicado = "REGISTRO_DUPLICADO";
     public const string ErrorInterno = "ERROR_INTERNO";
+    public const string JustificacionObligatoria = "JUSTIFICACION_OBLIGATORIA";
+    public const string AuditoriaInmutable = "AUDITORIA_INMUTABLE";
 }

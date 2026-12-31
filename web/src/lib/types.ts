@@ -24,6 +24,40 @@ export type EstadoOferta = "Vigente" | "Aceptada" | "Rechazada" | "Vencida";
 
 export type EstadoCuota = "Pendiente" | "Pagado" | "FallidoDevuelto";
 
+export type TipoDecisionAuditoria =
+  | "Otorgamiento"
+  | "RechazoNoSeleccion"
+  | "AceptacionOferta"
+  | "RechazoOferta"
+  | "VencimientoAutomatico";
+
+export type TipoActorAuditoria =
+  | "CoordinadorDePrograma"
+  | "Postulante"
+  | "SistemaVencimientoAutomatico";
+
+export interface RegistroAuditoriaItem {
+  id: string;
+  postulacionId: string;
+  becaId: string | null;
+  estudianteId: string;
+  periodoAcademicoId: string;
+  tipoDecision: TipoDecisionAuditoria;
+  estadoAnterior: string;
+  estadoNuevo: string;
+  actorId: string | null;
+  actorTipo: TipoActorAuditoria;
+  actorEtiqueta: string;
+  fechaHoraUtc: string;
+  justificacion: string;
+}
+
+export interface HistorialAuditoriaResponse {
+  postulacionId: string;
+  inmutable: boolean;
+  registros: RegistroAuditoriaItem[];
+}
+
 export interface AuthUser {
   id: string;
   fullName: string;

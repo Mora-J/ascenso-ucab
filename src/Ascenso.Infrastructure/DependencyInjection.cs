@@ -46,6 +46,7 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork, EfCoreUnitOfWork>();
         services.AddScoped<ISeedCatalogRepository, SeedCatalogRepository>();
+        services.AddScoped<IRegistroAuditoriaRepository, RegistroAuditoriaRepository>();
         services.AddScoped<DatabaseSeeder>();
 
         services.AddHttpClient<IDocumentStoragePort, FirebaseStorageAdapter>();
